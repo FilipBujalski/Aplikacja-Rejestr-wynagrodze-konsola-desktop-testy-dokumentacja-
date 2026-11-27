@@ -1,28 +1,28 @@
 ﻿using System;
 
-public class SalaryCalculator
+public class KalkulatorWynagrodzen
 {
-    private double grossAmount;
-    private string employmentType;
-    private bool isYouthRelief;
+    private double kwotaBrutto;
+    private string rodzajUmowy;
+    private bool czyUlgaDlaMlodych;
 
-    public SalaryCalculator(double grossAmount, string employmentType, bool isYouthRelief)
+    public KalkulatorWynagrodzen(double kwotaBrutto, string rodzajUmowy, bool czyUlgaDlaMlodych)
     {
-        SetGrossAmount(grossAmount);
-        this.employmentType = employmentType;
-        this.isYouthRelief = isYouthRelief;
+        UstawKwoteBrutto(kwotaBrutto);
+        this.rodzajUmowy = rodzajUmowy;
+        this.czyUlgaDlaMlodych = czyUlgaDlaMlodych;
     }
 
-    public static bool ValidateGrossAmount(double amount)
+    public static bool WalidujKwoteBrutto(double kwota)
     {
-        return amount > 0;
+        return kwota > 0;
     }
 
-    public void SetGrossAmount(double amount)
+    public void UstawKwoteBrutto(double kwota)
     {
-        if (ValidateGrossAmount(amount))
+        if (WalidujKwoteBrutto(kwota))
         {
-            this.grossAmount = amount;
+            this.kwotaBrutto = kwota;
         }
         else
         {
@@ -30,34 +30,34 @@ public class SalaryCalculator
         }
     }
 
-    public double GetGrossAmount() => grossAmount;
-    public string GetEmploymentType() => employmentType;
-    public bool GetIsYouthRelief() => isYouthRelief;
+    public double PobierzKwoteBrutto() => kwotaBrutto;
+    public string PobierzRodzajUmowy() => rodzajUmowy;
+    public bool PobierzCzyUlgaDlaMlodych() => czyUlgaDlaMlodych;
 
-    public double CalculateSocialZus()
+    public double ObliczZusSpoleczny()
     {
-        return Math.Round(grossAmount * 0.1371, 2);
+        return Math.Round(kwotaBrutto * 0.1371, 2);
     }
 
-    public double CalculateHealthZus()
+    public double ObliczSkladkeZdrowotna()
     {
-        double baseForHealth = grossAmount - CalculateSocialZus();
-        return Math.Round(baseForHealth * 0.09, 2);
+        double podstawaZdrowotnego = kwotaBrutto - ObliczZusSpoleczny();
+        return Math.Round(podstawaZdrowotnego * 0.09, 2);
     }
 
-    public double CalculatePitTax()
+    public double ObliczZaliczkePit()
     {
-        if (isYouthRelief)
+        if (czyUlgaDlaMlodych)
         {
             return 0.00;
         }
-        double baseForPit = grossAmount - CalculateSocialZus();
-        return Math.Round(baseForPit * 0.12, 2);
+        double podstawaPit = kwotaBrutto - ObliczZusSpoleczny();
+        return Math.Round(podstawaPit * 0.12, 2);
     }
 
-    public double CalculateNetSalary()
+    public double ObliczWynagrodzenieNetto()
     {
-        double net = grossAmount - CalculateSocialZus() - CalculateHealthZus() - CalculatePitTax();
-        return Math.Round(net, 2);
+        double netto = kwotaBrutto - ObliczZusSpoleczny() - ObliczSkladkeZdrowotna() - ObliczZaliczkePit();
+        return Math.Round(netto, 2);
     }
 }

@@ -1,65 +1,67 @@
 ﻿using System;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Windows;
 
 namespace WPF
 {
-    public class SalaryRecord
+    public class RekordWynagrodzenia
     {
-        public string Date { get; set; } = string.Empty;
-        public string Gross { get; set; } = string.Empty;
-        public string Contract { get; set; } = string.Empty;
-        public string Net { get; set; } = string.Empty;
-        public string Relief { get; set; } = string.Empty;
+        public string Data { get; set; } = string.Empty;
+        public string Brutto { get; set; } = string.Empty;
+        public string Umowa { get; set; } = string.Empty;
+        public string Netto { get; set; } = string.Empty;
+        public string Ulga { get; set; } = string.Empty;
     }
 
     public partial class MainWindow : Window
     {
-        public ObservableCollection<SalaryRecord> RecordsList { get; set; }
+        public ObservableCollection<RekordWynagrodzenia> ListaRekordow { get; set; }
 
         public MainWindow()
         {
             InitializeComponent();
-            RecordsList = new ObservableCollection<SalaryRecord>();
-            dgHistory.ItemsSource = RecordsList;
+            ListaRekordow = new ObservableCollection<RekordWynagrodzenia>();
+            dgHistoria.ItemsSource = ListaRekordow;
 
-            RecordsList.Add(new SalaryRecord { Date = "2023-10-27", Gross = "5000,00", Contract = "O pracę", Net = "3500,00", Relief = "Tak" });
-            RecordsList.Add(new SalaryRecord { Date = "2023-10-20", Gross = "4500,00", Contract = "Zlecenie", Net = "3150,00", Relief = "Nie" });
-            RecordsList.Add(new SalaryRecord { Date = "2023-10-13", Gross = "5500,00", Contract = "O pracę", Net = "3850,00", Relief = "Tak" });
+            ListaRekordow.Add(new RekordWynagrodzenia { Data = "2023-10-27", Brutto = "5000,00", Umowa = "O pracę", Netto = "3500,00", Ulga = "Tak" });
+            ListaRekordow.Add(new RekordWynagrodzenia { Data = "2023-10-20", Brutto = "4500,00", Umowa = "Zlecenie", Netto = "3150,00", Ulga = "Nie" });
+            ListaRekordow.Add(new RekordWynagrodzenia { Data = "2023-10-13", Brutto = "5500,00", Umowa = "O pracę", Netto = "3850,00", Ulga = "Tak" });
         }
 
-        private void BtnCalculateAndSave_Click(object sender, RoutedEventArgs e)
+        private void BtnObliczIZapisz_Click(object sender, RoutedEventArgs e)
         {
-            string rawInput = txtGross.Text.Replace('.', ',');
-            if (!double.TryParse(rawInput, out double grossAmount) || !SalaryCalculator.ValidateGrossAmount(grossAmount))
+            string wpisanyTekst = txtBrutto.Text.Trim().Replace('.', ',');
+            if (!double.TryParse(wpisanyTekst, NumberStyles.Any, new CultureInfo("pl-PL"), out double kwotaBrutto) ||
+                !KalkulatorWynagrodzen.WalidujKwoteBrutto(kwotaBrutto))
             {
                 MessageBox.Show("Proszę podać poprawną dodatnią kwotę brutto!", "Błąd danych", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
-            string contractType = rbEmploymentContract.IsChecked == true ? "Umowa o pracę" : "Umowa zlecenie";
-            bool isYouthRelief = chkYouthRelief.IsChecked ?? false;
+            string rodzajUmowy = rbUmowaOPrace.IsChecked == true ? "Umowa o pracę" : "Umowa zlecenie";
+            bool czyUlgaDlaMlodych = chkUlgaDlaMlodych.IsChecked ?? false;
 
-            SalaryCalculator calc = new SalaryCalculator(grossAmount, contractType, isYouthRelief);
+            KalkulatorWynagrodzen kalkulator = new KalkulatorWynagrodzen(kwotaBrutto, rodzajUmowy, czyUlgaDlaMlodych);
 
-            double zus = calc.CalculateSocialZus();
-            double health = calc.CalculateHealthZus();
-            double pit = calc.CalculatePitTax();
-            double net = calc.CalculateNetSalary();
+            double zusSpoleczny = kalkulator.ObliczZusSpoleczny();
+            double skladkaZdrowotna = kalkulator.ObliczSkladkeZdrowotna();
+            double zaliczkaPit = kalkulator.ObliczZaliczkePit();
+            double kwotaNetto = kalkulator.ObliczWynagrodzenieNetto();
 
-            txtNetResultMain.Text = $"Wynagrodzenie netto: {net:N2} PLN";
-            txtZusDetails.Text = $"Składki ZUS (społeczne): {zus:N2} PLN";
-            txtHealthDetails.Text = $"Składka zdrowotna: {health:N2} PLN";
-            txtPitDetails.Text = $"Zaliczka na podatek PIT: {pit:N2} PLN";
+            txtWynikNettoGlowny.Text = $"Wynagrodzenie netto: {kwotaNetto:N2} PLN";
+            txtSzczegolyZus.Text = $"Składki ZUS (społeczne): {zusSpoleczny:N2} PLN";
+            txtSzczegolyZdrowotne.Text = $"Składka zdrowotna: {skladkaZdrowotna:N2} PLN";
+            txtSzczegolyPit.Text = $"Zaliczka na podatek PIT: {zaliczkaPit:N2} PLN";
 
-            string shortContract = rbEmploymentContract.IsChecked == true ? "O pracę" : "Zlecenie";
-            RecordsList.Insert(0, new SalaryRecord
+            string skrotUmowy = rbUmowaOPrace.IsChecked == true ? "O pracę" : "Zlecenie";
+            ListaRekordow.Insert(0, new RekordWynagrodzenia
             {
-                Date = DateTime.Now.ToString("yyyy-MM-dd"),
-                Gross = grossAmount.ToString("N2"),
-                Contract = shortContract,
-                Net = net.ToString("N2"),
-                Relief = isYouthRelief ? "Tak" : "Nie"
+                Data = DateTime.Now.ToString("yyyy-MM-dd"),
+                Brutto = kwotaBrutto.ToString("N2"),
+                Umowa = skrotUmowy,
+                Netto = kwotaNetto.ToString("N2"),
+                Ulga = czyUlgaDlaMlodych ? "Tak" : "Nie"
             });
         }
     }
